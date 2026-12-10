@@ -7,8 +7,10 @@ import {
   GithubLogo,
   PaperPlaneTilt,
   ShieldCheck,
+  WarningCircle,
 } from "@phosphor-icons/react";
 import { PRIMARY_CTA_LABEL, SITE_LINKS } from "@/data/landing";
+import { submitContactLead } from "@/lib/firebase";
 import { useScrollReveal } from "@/lib/gsap";
 
 interface FormErrors {
@@ -26,8 +28,12 @@ export default function CtaAndRequestSection() {
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+  const [submittedLead, setSubmittedLead] = useState<{
+    email: string;
+    id: string;
+  } | null>(null);
   const [issueHref, setIssueHref] = useState<string>(SITE_LINKS.githubIssues);
 
   function validate(): FormErrors {
@@ -40,29 +46,38 @@ export default function CtaAndRequestSection() {
     }
     if (details.trim().length < 10) {
       next.details =
-        "Describe the tool or feature you need in at least ten characters.";
+        "Describe your inquiry or feature request in at least ten characters.";
     }
     return next;
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    setSubmitError(null);
     const validationErrors = validate();
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) return;
 
     setIsSubmitting(true);
-    const title = encodeURIComponent(`[Request] ${name.trim()}`);
+    const title = encodeURIComponent(`[Lead] ${name.trim()}`);
     const body = encodeURIComponent(
       `Contact: ${name.trim()} (${email.trim()})\n\n${details.trim()}`
     );
     setIssueHref(`${SITE_LINKS.githubIssues}?title=${title}&body=${body}`);
 
-    window.setTimeout(() => {
+    try {
+      const leadId = await submitContactLead({ name, email, details });
+      setSubmittedLead({ email: email.trim(), id: leadId });
+    } catch (err) {
+      const message =
+        err instanceof Error && err.message.toLowerCase().includes("permission")
+          ? "Submission failed because Firestore blocked write access. Check Firebase security rules for the leads collection."
+          : "Submission failed before reaching Firebase. Check your internet connection and try again.";
+      setSubmitError(message);
+    } finally {
       setIsSubmitting(false);
-      setSubmittedEmail(email.trim());
-    }, 280);
+    }
   }
 
   function handleReset() {
@@ -70,7 +85,8 @@ export default function CtaAndRequestSection() {
     setEmail("");
     setDetails("");
     setErrors({});
-    setSubmittedEmail(null);
+    setSubmitError(null);
+    setSubmittedLead(null);
   }
 
   return (
@@ -135,26 +151,26 @@ export default function CtaAndRequestSection() {
             </div>
           </div>
 
-          {/* Client Side Validated Request Form (B9 + B10) */}
+          {/* Firebase Connected Contact Lead Form (B9 + B10) */}
           <div className="lg:col-span-6 rounded-3xl border border-[#272727] bg-[#000000] p-4 md:p-8">
             <h3 className="heading-4 text-[#FFFFFF]">
-              Request a tool or release alert
+              Send a project or tool inquiry
             </h3>
             <p className="body-6 mt-2 text-[#9B9B9B]">
-              Validate your request locally and open a prefilled GitHub issue
-              template in one step.
+              Share what you are building or which tool you need next. Leads are
+              saved directly to PREDDDEV Firebase.
             </p>
 
             {isSubmitting ? (
               <div
-                aria-label="Preparing request draft"
+                aria-label="Sending contact lead"
                 className="mt-6 flex flex-col gap-4"
               >
                 <div className="skeleton-pulse h-10 w-full rounded-lg" />
                 <div className="skeleton-pulse h-10 w-full rounded-lg" />
                 <div className="skeleton-pulse h-24 w-full rounded-lg" />
               </div>
-            ) : submittedEmail ? (
+            ) : submittedLead ? (
               <div className="mt-6 rounded-3xl border border-[#272727] bg-[#181818] p-4">
                 <div className="flex items-center gap-2 text-[#FFFFFF]">
                   <CheckCircle
@@ -164,30 +180,33 @@ export default function CtaAndRequestSection() {
                     aria-hidden="true"
                   />
                   <span className="title-3">
-                    Request draft prepared for {submittedEmail}
+                    Inquiry saved for {submittedLead.email}
                   </span>
                 </div>
                 <p className="body-6 mt-2 text-[#A3A3A3]">
-                  Submit the prefilled draft directly on GitHub Issues so we can
-                  track it in the open.
+                  Your message was recorded in Firebase under reference{" "}
+                  <code className="font-mono text-[#FFFFFF]">
+                    {submittedLead.id}
+                  </code>
+                  . We will follow up by email.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="rounded-lg bg-[#FFFFFF] px-3 py-2 button-sm text-[#000000] predd-transition-color hover:bg-[#E5E5E5] active:scale-[0.98]"
+                  >
+                    Send another note
+                  </button>
                   <a
                     href={issueHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#FFFFFF] px-3 py-2 button-sm text-[#000000] predd-transition-color hover:bg-[#E5E5E5] active:scale-[0.98]"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#272727] bg-[#1F1F1F] px-3 py-2 button-sm text-[#FFFFFF] predd-transition-color hover:bg-[#272727] active:scale-[0.98]"
                   >
-                    <span>Open GitHub issue</span>
+                    <span>Also open GitHub issue</span>
                     <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
                   </a>
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    className="rounded-lg border border-[#272727] bg-[#1F1F1F] px-3 py-2 button-sm text-[#FFFFFF] predd-transition-color hover:bg-[#272727] active:scale-[0.98]"
-                  >
-                    Prepare another draft
-                  </button>
                 </div>
               </div>
             ) : (
@@ -196,6 +215,21 @@ export default function CtaAndRequestSection() {
                 onSubmit={handleSubmit}
                 className="mt-6 flex flex-col gap-4"
               >
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 rounded-lg border border-[#D91F27] bg-[#181818] p-3 text-[#F03039]"
+                  >
+                    <WarningCircle
+                      size={18}
+                      weight="bold"
+                      className="mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span className="caption-2">{submitError}</span>
+                  </div>
+                )}
+
                 <div>
                   <label
                     htmlFor="req-name"
@@ -265,7 +299,7 @@ export default function CtaAndRequestSection() {
                     htmlFor="req-details"
                     className="caption-1 block text-[#FFFFFF]"
                   >
-                    What should we build next
+                    What should we build or help with
                   </label>
                   <textarea
                     id="req-details"
@@ -297,7 +331,7 @@ export default function CtaAndRequestSection() {
                   className="mt-2 inline-flex w-fit items-center gap-2 rounded-lg bg-[#FFFFFF] px-3 py-2 button-md text-[#000000] predd-transition-color hover:bg-[#E5E5E5] active:scale-[0.98]"
                 >
                   <PaperPlaneTilt size={16} weight="bold" aria-hidden="true" />
-                  <span>Prepare issue draft</span>
+                  <span>Send inquiry</span>
                 </button>
               </form>
             )}

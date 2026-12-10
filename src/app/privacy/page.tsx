@@ -6,7 +6,7 @@ import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 export const metadata: Metadata = {
   title: "Privacy policy | PREDDDEV",
   description:
-    "How PREDDDEV handles static site delivery, browser storage, and open source issue drafts.",
+    "How PREDDDEV handles Firebase Analytics, contact lead submissions, and browser storage.",
 };
 
 export default function PrivacyPage() {
@@ -41,11 +41,24 @@ export default function PrivacyPage() {
           <div className="mt-8 flex flex-col gap-6">
             <section>
               <h2 className="heading-5 text-[#FFFFFF]">
-                Zero analytics or tracking cookies
+                Firebase Analytics and consent
               </h2>
               <p className="body-3 mt-2 text-[#A3A3A3]">
-                The PREDDDEV landing page runs without third party tracking
-                scripts, advertising pixels, or behavioral analytics cookies.
+                PREDDDEV uses Firebase Analytics to understand page visits and
+                lead submission events. You can disable analytics collection at
+                any time from the privacy banner on the landing page.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="heading-5 text-[#FFFFFF]">
+                Contact lead submissions
+              </h2>
+              <p className="body-3 mt-2 text-[#A3A3A3]">
+                When you submit the inquiry form on the landing page, your
+                name, email address, and project message are stored in Google
+                Cloud Firestore under the leads collection so our team can reply
+                to your request.
               </p>
             </section>
 
@@ -54,20 +67,9 @@ export default function PrivacyPage() {
                 Browser storage preference
               </h2>
               <p className="body-3 mt-2 text-[#A3A3A3]">
-                If you dismiss or accept the essential storage banner, a single
-                local storage flag remembers your choice on your own device. No
-                personal identifier leaves your browser.
-              </p>
-            </section>
-
-            <section>
-              <h2 className="heading-5 text-[#FFFFFF]">
-                GitHub issue drafts
-              </h2>
-              <p className="body-3 mt-2 text-[#A3A3A3]">
-                The tool request form validates fields locally inside your
-                browser and builds a GitHub Issues link. Nothing is transmitted
-                unless you choose to submit the draft on GitHub.
+                A local storage entry remembers whether you accepted or disabled
+                analytics collection on your browser so the notice does not
+                reappear on every visit.
               </p>
             </section>
           </div>

@@ -10,10 +10,12 @@ import FaqSection from "@/components/FaqSection";
 import CtaAndRequestSection from "@/components/CtaAndRequestSection";
 import Footer from "@/components/Footer";
 import PrivacyNotice from "@/components/PrivacyNotice";
+import FirebaseInit from "@/components/FirebaseInit";
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-[#000000] text-[#FFFFFF]">
+      <FirebaseInit />
       <Navbar />
       <main id="main-content">
         <HeroSection />

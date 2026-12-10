@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Cookie } from "@phosphor-icons/react";
+import { updateAnalyticsConsent } from "@/lib/firebase";
 
 const STORAGE_KEY = "predddev_privacy_ack";
 const CHANGE_EVENT = "predddev-privacy-change";
@@ -42,6 +43,7 @@ export default function PrivacyNotice() {
     } catch {
       // Ignore storage errors in restricted environments
     }
+    void updateAnalyticsConsent(choice === "essential");
   }
 
   if (!visible) return null;
@@ -57,8 +59,8 @@ export default function PrivacyNotice() {
         </div>
         <div className="flex flex-col gap-3">
           <p className="caption-2 text-[#D4D4D4]">
-            PREDDDEV sets zero tracking cookies. Optional browser storage only
-            remembers your notice choice.{" "}
+            PREDDDEV uses Firebase Analytics for traffic insights and Firestore
+            for contact inquiries.{" "}
             <Link
               href="/privacy"
               className="text-[#FFFFFF] underline underline-offset-4 hover:text-[#F03039]"
@@ -72,14 +74,14 @@ export default function PrivacyNotice() {
               onClick={() => acknowledge("essential")}
               className="rounded-lg bg-[#FFFFFF] px-3 py-2 button-xsm text-[#000000] predd-transition-color hover:bg-[#E5E5E5] active:scale-[0.98]"
             >
-              Accept essential
+              Accept analytics
             </button>
             <button
               type="button"
               onClick={() => acknowledge("declined")}
               className="rounded-lg border border-[#272727] bg-[#000000] px-3 py-2 button-xsm text-[#A3A3A3] predd-transition-color hover:bg-[#272727] hover:text-[#FFFFFF] active:scale-[0.98]"
             >
-              Dismiss
+              Disable analytics
             </button>
           </div>
         </div>

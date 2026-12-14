@@ -53,6 +53,12 @@ export default function Footer() {
               FAQ
             </a>
             <Link
+              href="/predd3d"
+              className="caption-1 text-[#A3A3A3] predd-transition-color hover:text-[#FFFFFF]"
+            >
+              predd3d
+            </Link>
+            <Link
               href="/privacy"
               className="caption-1 text-[#A3A3A3] predd-transition-color hover:text-[#FFFFFF]"
             >

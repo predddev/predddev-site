@@ -9,6 +9,7 @@ import { ensureGsap, prefersReducedMotion } from "@/lib/gsap";
 
 const NAV_ITEMS = [
   { id: "tools", label: "Tools", href: "#tools" },
+  { id: "predd3d", label: "predd3d", href: "/predd3d" },
   { id: "workflow", label: "Workflow", href: "#workflow" },
   { id: "proof", label: "Proof", href: "#proof" },
   { id: "faq", label: "FAQ", href: "#faq" },

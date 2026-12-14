@@ -11,7 +11,8 @@ import {
   MagnifyingGlass,
   X,
 } from "@phosphor-icons/react";
-import { BENEFITS_LIST, TOOL_MODULES, type ToolModule } from "@/data/landing";
+import Link from "next/link";
+import { SITE_LINKS, BENEFITS_LIST, TOOL_MODULES, type ToolModule } from "@/data/landing";
 import { ensureGsap, prefersReducedMotion, useScrollReveal } from "@/lib/gsap";
 
 type CategoryFilter = "All" | ToolModule["category"];
@@ -309,19 +310,53 @@ export default function ToolsSection() {
                       </p>
                     )}
 
-                    <a
-                      href={tool.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center justify-between rounded-lg border border-[#272727] bg-[#000000] px-3 py-2 button-sm text-[#FFFFFF] predd-transition-color hover:border-[#313131] hover:bg-[#272727] active:scale-[0.98]"
-                    >
-                      <span>View repository</span>
-                      <ArrowUpRight
-                        size={16}
-                        weight="bold"
-                        aria-hidden="true"
-                      />
-                    </a>
+                    <div className="flex flex-wrap gap-2">
+                      {tool.id === "predd3d" && (
+                        <>
+                          <Link
+                            href={SITE_LINKS.predd3dPage}
+                            className="inline-flex flex-1 items-center justify-between rounded-lg bg-[#FFFFFF] px-3 py-2 button-sm text-[#000000] predd-transition-color hover:bg-[#E5E5E5] active:scale-[0.98]"
+                          >
+                            <span>What is predd3d</span>
+                            <ArrowUpRight
+                              size={16}
+                              weight="bold"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                          <a
+                            href={SITE_LINKS.predd3dPub}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#272727] bg-[#000000] px-3 py-2 button-sm text-[#FFFFFF] predd-transition-color hover:border-[#313131] hover:bg-[#272727] active:scale-[0.98]"
+                          >
+                            <span>pub.dev</span>
+                            <ArrowUpRight
+                              size={16}
+                              weight="bold"
+                              aria-hidden="true"
+                            />
+                          </a>
+                        </>
+                      )}
+                      <a
+                        href={tool.repoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`inline-flex items-center justify-between rounded-lg border border-[#272727] bg-[#000000] px-3 py-2 button-sm text-[#FFFFFF] predd-transition-color hover:border-[#313131] hover:bg-[#272727] active:scale-[0.98] ${
+                          tool.id === "predd3d" ? "" : "w-full"
+                        }`}
+                      >
+                        <span>
+                          {tool.id === "predd3d" ? "GitHub" : "View repository"}
+                        </span>
+                        <ArrowUpRight
+                          size={16}
+                          weight="bold"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </div>
                   </div>
                 </article>
               );

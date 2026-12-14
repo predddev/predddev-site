@@ -24,8 +24,10 @@ export interface FaqItem {
 
 export const SITE_LINKS = {
   githubOrg: "https://github.com/predddev",
-  predd3dRepo: "https://github.com/predddev/predd3d",
-  githubIssues: "https://github.com/predddev/predd3d/issues/new",
+  predd3dRepo: "https://github.com/predddev/preddd3d",
+  predd3dPub: "https://pub.dev/packages/predd3d",
+  predd3dPage: "/predd3d",
+  githubIssues: "https://github.com/predddev/preddd3d/issues/new",
 } as const;
 
 export const PRIMARY_CTA_LABEL = "Explore tools on GitHub";
@@ -109,7 +111,7 @@ export const WORKFLOW_STEPS: WorkflowStep[] = [
     title: "Pick the focused module",
     description:
       "Choose the exact Flutter package or automation utility for your bottleneck without pulling in a bloated framework.",
-    command: "git clone https://github.com/predddev/predd3d.git",
+    command: "git clone https://github.com/predddev/preddd3d.git",
   },
   {
     stepNumber: "02",

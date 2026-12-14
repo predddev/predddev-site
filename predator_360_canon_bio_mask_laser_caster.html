@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Predator 360° — Canon Yautja Head, Bio-Mask &amp; Plasma Caster</title>
+<meta name="description" content="Interactive 360-degree 3D Yautja Predator Head, Sculpted Jungle Gunmetal Bio-Mask, Mottled Reptilian Skin &amp; Mandibles, Tri-Laser Targeting, and Shoulder Plasma Caster with .GLB export.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+  :root {
+    --bg: #050608;
+    --fg: #f3f5f8;
+    --muted: #9aa2b0;
+    --accent: #d91f27;
+    --accent-glow: rgba(217, 31, 39, 0.35);
+    --panel: rgba(16, 18, 24, 0.84);
+    --line: rgba(255, 255, 255, 0.14);
+    box-sizing: border-box;
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .hud-header {
+    position: fixed;
+    left: 18px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    pointer-events: none;
+    z-index: 10;
+    max-width: min(460px, calc(100vw - 180px));
+  }
+  .hud-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+  .tri-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(217, 31, 39, 0.16);
+    border: 1px solid rgba(217, 31, 39, 0.5);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+  .hud-sub {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+    margin-top: 6px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+  }
+  .hud-sub b { color: #ff5b52; }
+
+  .orbit-panel {
+    position: fixed;
+    right: 18px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .orbit-badge {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 14px;
+    backdrop-filter: blur(10px);
+    text-align: right;
+    min-width: 142px;
+  }
+  .orbit-badge .deg {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ff473e;
+    font-variant-numeric: tabular-nums;
+  }
+  .orbit-badge .lbl {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .preset-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: 280px;
+  }
+  .preset-btn {
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 5px 8px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.18s ease;
+  }
+  .preset-btn:hover, .preset-btn.active {
+    color: var(--fg);
+    border-color: var(--accent);
+    background: rgba(217, 31, 39, 0.24);
+  }
+
+  .bar {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 10;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 8px 10px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+  }
+  .ctrl-btn {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .ctrl-btn:hover {
+    border-color: var(--accent);
+    background: rgba(217, 31, 39, 0.16);
+  }
+  .ctrl-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .ctrl-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+  .ctrl-btn.fire {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+  .ctrl-btn.fire:hover { background: #f03039; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    top: 76px;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(16, 18, 24, 0.95);
+    border: 1px solid var(--accent);
+    color: var(--fg);
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud-header">
+  <div class="hud-title">
+    <span class="tri-badge" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="#ff2e22">
+        <circle cx="12" cy="5" r="3.2"/>
+        <circle cx="5.5" cy="17.5" r="3.2"/>
+        <circle cx="18.5" cy="17.5" r="3.2"/>
+      </svg>
+    </span>
+    <span>Yautja Predator 360°</span>
+  </div>
+  <div class="hud-sub">
+    Drag to orbit 360° • Scroll/Pinch to zoom • Move pointer to aim<br>
+    Click or press <b>Space</b> for Target Lock &amp; Plasma Caster Blast
+  </div>
+</div>
+
+<div class="orbit-panel">
+  <div class="orbit-badge">
+    <div class="deg" id="angleDisplay">028°</div>
+    <div class="lbl" id="viewLabel">45° 3/4 View</div>
+  </div>
+  <div class="preset-row" id="presetRow">
+    <button class="preset-btn" data-deg="0">Front 0°</button>
+    <button class="preset-btn active" data-deg="32">3/4</button>
+    <button class="preset-btn" data-deg="90">Profile 90°</button>
+    <button class="preset-btn" data-deg="180">Rear 180°</button>
+    <button class="preset-btn" data-deg="270">270°</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Exported Predator-Yautja-360.glb</div>
+
+<div class="bar">
+  <button class="ctrl-btn fire" id="bFire">Fire Plasma [Space]</button>
+  <button class="ctrl-btn" id="bMask" aria-pressed="true">Mask: Equipped</button>
+  <button class="ctrl-btn" id="bFinish">Finish: Jungle Gunmetal</button>
+  <button class="ctrl-btn" id="bOrbit" aria-pressed="false">360° Orbit</button>
+  <button class="ctrl-btn" id="bLock" aria-pressed="true">Tri-Laser Lock</button>
+  <button class="ctrl-btn" id="bAuto" aria-pressed="false">Auto-Hunt</button>
+  <button class="ctrl-btn" id="bExport">Export .GLB</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+const cv = document.getElementById('c');
+const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+R.toneMapping = THREE.ACESFilmicToneMapping;
+R.toneMappingExposure = 1.12;
+R.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050608);
+scene.fog = new THREE.Fog(0x050608, 18, 48);
+
+// Bright studio HDR dome environment so gunmetal & weathered silver catch crisp speculars
+const pmrem = new THREE.PMREMGenerator(R);
+pmrem.compileEquirectangularShader();
+const envScene = new THREE.Scene();
+const domeC = document.createElement('canvas');
+domeC.width = 512; domeC.height = 256;
+const dCtx = domeC.getContext('2d');
+const dGrad = dCtx.createLinearGradient(0, 0, 0, 256);
+dGrad.addColorStop(0, '#aeb8c4');
+dGrad.addColorStop(0.38, '#6f7985');
+dGrad.addColorStop(0.55, '#2b3038');
+dGrad.addColorStop(1, '#121418');
+dCtx.fillStyle = dGrad; dCtx.fillRect(0, 0, 512, 256);
+dCtx.fillStyle = 'rgba(255, 250, 244, 0.85)'; dCtx.fillRect(60, 30, 120, 70);
+dCtx.fillStyle = 'rgba(180, 205, 235, 0.6)'; dCtx.fillRect(320, 42, 110, 65);
+dCtx.fillStyle = 'rgba(217, 31, 39, 0.65)'; dCtx.fillRect(210, 70, 90, 40);
+const domeTex = new THREE.CanvasTexture(domeC);
+domeTex.colorSpace = THREE.SRGBColorSpace;
+envScene.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 24), new THREE.MeshBasicMaterial({ map: domeTex, side: THREE.BackSide })));
+const envRT = pmrem.fromScene(envScene, 0.04);
+scene.environment = envRT.texture;
+pmrem.dispose();
+
+const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
+const orbitTarget = new THREE.Vector3(0, -0.05, 0.15);
+const DEFAULT_ORBIT = { theta: 0.45, phi: 1.42, radius: 5.5 };
+const orbit = { ...DEFAULT_ORBIT, targetTheta: DEFAULT_ORBIT.theta, targetPhi: DEFAULT_ORBIT.phi, targetRadius: DEFAULT_ORBIT.radius };
+
+function fit() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  R.setSize(w, h, false);
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+}
+window.addEventListener('resize', fit);
+fit();
+
+// Studio Lighting
+scene.add(new THREE.HemisphereLight(0xc2cbd4, 0x14161a, 0.62));
+const keyLight = new THREE.DirectionalLight(0xf6f8fa, 1.5);
+keyLight.position.set(4.5, 6.2, 6.4);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0x7c96b8, 0.72);
+fillLight.position.set(-5.8, 2.2, 4.4);
+scene.add(fillLight);
+
+const rimCrimson = new THREE.DirectionalLight(0xff2b22, 1.45);
+rimCrimson.position.set(-3.8, 3.8, -5.5);
+scene.add(rimCrimson);
+
+const muzzleLight = new THREE.PointLight(0xff3b22, 0, 18);
+scene.add(muzzleLight);
+
+// Procedural Gunmetal + Yautja Skin Textures
+function makeRand(seedInit) {
+  let seed = seedInit;
+  return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+}
+
+function createGunmetalTextures() {
+  const size = 512;
+  const colC = document.createElement('canvas');
+  const roughC = document.createElement('canvas');
+  const bumpC = document.createElement('canvas');
+  colC.width = colC.height = roughC.width = roughC.height = bumpC.width = bumpC.height = size;
+  const cCtx = colC.getContext('2d');
+  const rCtx = roughC.getContext('2d');
+  const bCtx = bumpC.getContext('2d');
+
+  const gBase = cCtx.createLinearGradient(0, 0, size, size);
+  gBase.addColorStop(0, '#cfd5dc');
+  gBase.addColorStop(0.5, '#b3bac3');
+  gBase.addColorStop(1, '#8c949e');
+  cCtx.fillStyle = gBase;
+  cCtx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = '#6e6e6e';
+  rCtx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#808080';
+  bCtx.fillRect(0, 0, size, size);
+
+  const rand = makeRand(48271);
+  for (let i = 0; i < 240; i++) {
+    const x = rand() * size, y = rand() * size, rad = 8 + rand() * 28, bright = rand() > 0.5;
+    const g = cCtx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, bright ? 'rgba(245, 248, 252, 0.24)' : 'rgba(32, 36, 42, 0.28)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    cCtx.fillStyle = g;
+    cCtx.beginPath(); cCtx.arc(x, y, rad, 0, Math.PI * 2); cCtx.fill();
+  }
+  for (let i = 0; i < 1800; i++) {
+    const x = rand() * size, y = rand() * size, len = 18 + rand() * 75;
+    cCtx.strokeStyle = rand() > 0.5 ? 'rgba(245, 248, 252, 0.11)' : 'rgba(24, 28, 34, 0.14)';
+    cCtx.lineWidth = 0.8 + rand() * 0.7;
+    cCtx.beginPath(); cCtx.moveTo(x, y); cCtx.lineTo(x + len, y + (rand() - 0.5) * 3); cCtx.stroke();
+  }
+  for (let i = 0; i < 150; i++) {
+    const x = rand() * size, y = rand() * size, ang = rand() * Math.PI * 2, len = 10 + rand() * 36;
+    const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+    cCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    cCtx.lineWidth = 1 + rand() * 1.1;
+    cCtx.beginPath(); cCtx.moveTo(x, y); cCtx.lineTo(ex, ey); cCtx.stroke();
+    bCtx.strokeStyle = 'rgba(28, 28, 28, 0.65)';
+    bCtx.lineWidth = 1.4;
+    bCtx.beginPath(); bCtx.moveTo(x, y); bCtx.lineTo(ex, ey); bCtx.stroke();
+  }
+  const map = new THREE.CanvasTexture(colC);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const roughnessMap = new THREE.CanvasTexture(roughC);
+  const bumpMap = new THREE.CanvasTexture(bumpC);
+  [map, roughnessMap, bumpMap].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; });
+  return { map, roughnessMap, bumpMap };
+}
+
+function createYautjaSkinTextures() {
+  const size = 512;
+  const colC = document.createElement('canvas');
+  const bumpC = document.createElement('canvas');
+  colC.width = colC.height = bumpC.width = bumpC.height = size;
+  const cCtx = colC.getContext('2d');
+  const bCtx = bumpC.getContext('2d');
+  cCtx.fillStyle = '#8a8354';
+  cCtx.fillRect(0, 0, size, size);
+  bCtx.fillStyle = '#7a7a7a';
+  bCtx.fillRect(0, 0, size, size);
+
+  const rand = makeRand(1987);
+  const mottles = ['rgba(61, 45, 28, 0.55)', 'rgba(75, 86, 46, 0.5)', 'rgba(158, 130, 66, 0.45)', 'rgba(42, 32, 22, 0.6)'];
+  for (let i = 0; i < 420; i++) {
+    const x = rand() * size, y = rand() * size, rad = 6 + rand() * 24;
+    const g = cCtx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, mottles[Math.floor(rand() * mottles.length)]);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    cCtx.fillStyle = g;
+    cCtx.beginPath(); cCtx.arc(x, y, rad, 0, Math.PI * 2); cCtx.fill();
+  }
+  for (let i = 0; i < 2400; i++) {
+    const x = rand() * size, y = rand() * size, r = 1.2 + rand() * 2.6;
+    bCtx.fillStyle = rand() > 0.45 ? 'rgba(215, 215, 215, 0.35)' : 'rgba(45, 45, 45, 0.4)';
+    bCtx.beginPath(); bCtx.arc(x, y, r, 0, Math.PI * 2); bCtx.fill();
+  }
+  const map = new THREE.CanvasTexture(colC);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const bumpMap = new THREE.CanvasTexture(bumpC);
+  map.wrapS = map.wrapT = bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  return { map, bumpMap };
+}
+
+function createHexMeshTexture() {
+  const size = 128, c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#08090c'; ctx.fillRect(0, 0, size, size);
+  ctx.strokeStyle = '#3a4048'; ctx.lineWidth = 2;
+  for (let i = -size; i < size * 2; i += 10) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + size, size); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(i + size, 0); ctx.lineTo(i, size); ctx.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
+}
+
+function createRibbedDreadTexture() {
+  const size = 256, c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#121316'; ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y += 8) {
+    const g = ctx.createLinearGradient(0, y, 0, y + 8);
+    g.addColorStop(0, '#070809'); g.addColorStop(0.45, '#2b2e33'); g.addColorStop(1, '#070809');
+    ctx.fillStyle = g; ctx.fillRect(0, y, size, 8);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 14);
+  return tex;
+}
+
+function makeRadialGlow(stops) {
+  const s = 128, c = document.createElement('canvas');
+  c.width = c.height = s;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  stops.forEach(a => g.addColorStop(a[0], a[1]));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, s, s);
+  return new THREE.CanvasTexture(c);
+}
+
+const metalTex = createGunmetalTextures();
+const skinTex = createYautjaSkinTextures();
+const hexTex = createHexMeshTexture();
+const dreadTex = createRibbedDreadTexture();
+
+const crimsonGlowTex = makeRadialGlow([
+  [0, 'rgba(255,255,255,1)'],
+  [0.22, 'rgba(255,95,60,0.92)'],
+  [0.58, 'rgba(255,24,16,0.45)'],
+  [1, 'rgba(180,0,0,0)']
+]);
+const laserDotTex = makeRadialGlow([
+  [0, 'rgba(255,255,255,1)'],
+  [0.24, 'rgba(255,28,20,0.98)'],
+  [0.65, 'rgba(255,0,0,0.4)'],
+  [1, 'rgba(255,0,0,0)']
+]);
+const scorchTex = makeRadialGlow([
+  [0, 'rgba(0,0,0,0.96)'],
+  [0.55, 'rgba(0,0,0,0.68)'],
+  [1, 'rgba(0,0,0,0)']
+]);
+
+const ARMOR_FINISHES = [
+  { name: 'Jungle Gunmetal', primary: 0x8b949e, secondary: 0x3b414a, highlight: 0xd0d7de, visorGlow: 0xff2218, roughness: 0.4, metalness: 0.68 },
+  { name: 'PREDDDEV Tactical', primary: 0x484d57, secondary: 0x202329, highlight: 0xd91f27, visorGlow: 0xff2424, roughness: 0.36, metalness: 0.72 },
+  { name: 'City Bronze', primary: 0x9e714f, secondary: 0x4a3222, highlight: 0xd1a272, visorGlow: 0xff4018, roughness: 0.42, metalness: 0.68 }
+];
+let finishIndex = 0;
+
+const primaryMat = new THREE.MeshStandardMaterial({ map: metalTex.map, roughnessMap: metalTex.roughnessMap, bumpMap: metalTex.bumpMap, bumpScale: 0.022, color: ARMOR_FINISHES[0].primary, metalness: ARMOR_FINISHES[0].metalness, roughness: ARMOR_FINISHES[0].roughness, side: THREE.DoubleSide });
+const secondaryMat = new THREE.MeshStandardMaterial({ map: metalTex.map, roughnessMap: metalTex.roughnessMap, bumpMap: metalTex.bumpMap, bumpScale: 0.018, color: ARMOR_FINISHES[0].secondary, metalness: 0.84, roughness: 0.48, side: THREE.DoubleSide });
+const highlightMat = new THREE.MeshStandardMaterial({ map: metalTex.map, roughnessMap: metalTex.roughnessMap, color: ARMOR_FINISHES[0].highlight, metalness: 0.88, roughness: 0.32 });
+const skinMat = new THREE.MeshStandardMaterial({ map: skinTex.map, bumpMap: skinTex.bumpMap, bumpScale: 0.03, roughness: 0.62, metalness: 0.06 });
+const mawMat = new THREE.MeshStandardMaterial({ color: 0x3b1214, roughness: 0.35, metalness: 0.08 });
+const fangMat = new THREE.MeshStandardMaterial({ color: 0xd8cdb4, roughness: 0.25, metalness: 0.1 });
+const meshVentMat = new THREE.MeshStandardMaterial({ map: hexTex, bumpMap: hexTex, bumpScale: 0.024, color: 0x101216, metalness: 0.72, roughness: 0.42 });
+const eyeLensMat = new THREE.MeshStandardMaterial({ map: hexTex, color: 0x160303, emissive: 0xff1e14, emissiveIntensity: 1.35, metalness: 0.45, roughness: 0.16 });
+const yautjaEyeMat = new THREE.MeshStandardMaterial({ color: 0xd49b24, emissive: 0x6b3a00, emissiveIntensity: 0.65, roughness: 0.18, metalness: 0.1 });
+const dreadMat = new THREE.MeshStandardMaterial({ color: 0x131417, bumpMap: dreadTex, bumpScale: 0.04, metalness: 0.2, roughness: 0.56 });
+const dreadRingMat = new THREE.MeshStandardMaterial({ color: 0x8f969e, metalness: 0.88, roughness: 0.3 });
+const dreadBronzeMat = new THREE.MeshStandardMaterial({ color: 0x7c5f3f, metalness: 0.84, roughness: 0.36 });
+const hoseMat = new THREE.MeshStandardMaterial({ color: 0x18191d, bumpMap: dreadTex, bumpScale: 0.036, metalness: 0.38, roughness: 0.5 });
+
+function buildBioMaskShellGeometry() {
+  const uSeg = 88, vSeg = 72;
+  const positions = [], uvs = [], indices = [];
+  for (let iv = 0; iv <= vSeg; iv++) {
+    const v = iv / vSeg;
+    const sinV = Math.sin(v * Math.PI);
+    const yBase = 1.12 - v * 1.96;
+    const cheekFlare = Math.exp(-Math.pow((v - 0.54) / 0.17, 2)) * 0.16;
+    const crownTaper = v < 0.25 ? 0.55 + (v / 0.25) * 0.45 : 1.0;
+    const jawTaper = v > 0.58 ? 1.0 - Math.pow((v - 0.58) / 0.42, 1.35) * 0.64 : 1.0;
+    const halfWidth = (0.76 * crownTaper + cheekFlare) * jawTaper;
+    const sweepBack = Math.pow(Math.max(0, 0.44 - v), 1.45) * 1.35;
+
+    for (let iu = 0; iu <= uSeg; iu++) {
+      const u = (iu / uSeg) * 2 - 1;
+      const absU = Math.abs(u);
+      const ang = u * Math.PI * 0.52;
+      let x = Math.sin(ang) * halfWidth;
+      let z = Math.cos(ang) * (0.78 * Math.pow(sinV, 0.42) + 0.28) - sweepBack;
+      let y = yBase;
+
+      if (v < 0.2) y += (1 - absU) * (1 - v / 0.2) * 0.12;
+      if (v > 0.12 && v < 0.44) {
+        const ridgeDist = Math.abs(absU - (0.38 + (0.44 - v) * 0.45));
+        const ridge = Math.exp(-ridgeDist * ridgeDist * 140) * 0.065;
+        z += ridge; y += ridge * 0.5;
+      }
+      if (v > 0.16 && v < 0.42) z -= Math.exp(-u * u * 260) * 0.028;
+
+      const browV = 0.43 - absU * 0.075;
+      const browBump = Math.exp(-Math.pow((v - browV) / 0.055, 2)) * Math.max(0, 1 - absU * 0.85);
+      z += browBump * 0.17; y -= browBump * 0.02;
+
+      const eyeCenterV = 0.515 - (absU - 0.18) * 0.12;
+      const eyeU = (absU - 0.34) / 0.16, eyeV = (v - eyeCenterV) / 0.048;
+      const eyeDist = eyeU * eyeU + eyeV * eyeV;
+      if (eyeDist < 1.0 && absU > 0.12) z -= Math.cos(Math.sqrt(eyeDist) * (Math.PI / 2)) * 0.21;
+
+      if (v > 0.46) {
+        const muzzleWidth = 0.24 - (v - 0.46) * 0.12;
+        const inMuzzle = Math.exp(-Math.pow(absU / Math.max(0.08, muzzleWidth), 2.4));
+        const lowerFade = Math.sin(Math.min(1, (v - 0.46) / 0.54) * Math.PI);
+        z += inMuzzle * (0.14 * lowerFade + 0.04);
+
+        const hollowU = (absU - (muzzleWidth + 0.15)) / 0.14;
+        z -= Math.exp(-hollowU * hollowU) * lowerFade * 0.11;
+
+        const bladeU = (absU - 0.56) / 0.15;
+        const blade = Math.exp(-bladeU * bladeU) * Math.sin(Math.min(1, (v - 0.45) / 0.5) * Math.PI);
+        z += blade * 0.095; x += Math.sign(u) * blade * 0.055;
+      }
+      if (v > 0.86) {
+        const t = (v - 0.86) / 0.14;
+        z -= t * 0.14; y += absU * t * 0.08;
+      }
+      positions.push(x, y, z);
+      uvs.push(iu / uSeg, 1 - v);
+    }
+  }
+  for (let iv = 0; iv < vSeg; iv++) {
+    for (let iu = 0; iu < uSeg; iu++) {
+      const a = iv * (uSeg + 1) + iu, b = a + 1, c = a + (uSeg + 1), d = c + 1;
+      indices.push(a, c, d, a, d, b);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildYautjaSkullGeometry() {
+  const uSeg = 80, vSeg = 64;
+  const positions = [], uvs = [], indices = [];
+  for (let iv = 0; iv <= vSeg; iv++) {
+    const v = iv / vSeg, phi = v * Math.PI, sinP = Math.sin(phi), cosP = Math.cos(phi);
+    for (let iu = 0; iu <= uSeg; iu++) {
+      const u = iu / uSeg, theta = (u - 0.5) * Math.PI * 2, sinT = Math.sin(theta), cosT = Math.cos(theta), absSinT = Math.abs(sinT);
+      let x = sinP * sinT * 0.66, y = cosP * 0.92 + 0.18, z = sinP * cosT * 0.78 - 0.2;
+      if (z < -0.15) z *= 1.24;
+      if (cosT > 0.05 && v > 0.16 && v < 0.48) {
+        z -= Math.max(0, 0.45 - v) * 0.4;
+        const centerCrest = Math.exp(-Math.pow(sinT / 0.14, 2)) * Math.exp(-Math.pow((v - 0.3) / 0.12, 2));
+        z += centerCrest * 0.12; y += centerCrest * 0.05;
+        const crownLobe = Math.exp(-Math.pow((absSinT - 0.36) / 0.14, 2)) * Math.exp(-Math.pow((v - 0.34) / 0.12, 2));
+        z += crownLobe * 0.1;
+        const browV = 0.46 - absSinT * 0.06;
+        const brow = Math.exp(-Math.pow((v - browV) / 0.042, 2)) * Math.max(0, 1 - absSinT * 0.75);
+        z += brow * 0.22;
+      }
+      if (cosT > 0.35 && v > 0.45 && v < 0.57) {
+        const eU = (absSinT - 0.35) / 0.14, eV = (v - 0.51) / 0.045, ed = eU * eU + eV * eV;
+        if (ed < 1.0 && absSinT > 0.12) z -= Math.cos(Math.sqrt(ed) * (Math.PI / 2)) * 0.18;
+      }
+      if (cosT > 0.15 && v > 0.52 && v < 0.68) {
+        const cheek = Math.exp(-Math.pow((absSinT - 0.58) / 0.16, 2)) * Math.exp(-Math.pow((v - 0.58) / 0.06, 2));
+        x += Math.sign(sinT) * cheek * 0.08; z += cheek * 0.08;
+      }
+      if (cosT > 0.35 && v > 0.57 && v < 0.88) {
+        const mU = absSinT / 0.32, mV = (v - 0.71) / 0.13, md = mU * mU + mV * mV;
+        if (md < 1.0) z -= Math.cos(Math.sqrt(md) * (Math.PI / 2)) * 0.26;
+      }
+      if (v > 0.54) x *= 1.0 - ((v - 0.54) / 0.46) * 0.42;
+      positions.push(x, y, z);
+      uvs.push(u * 2, 1 - v);
+    }
+  }
+  for (let iv = 0; iv < vSeg; iv++) {
+    for (let iu = 0; iu < uSeg; iu++) {
+      const a = iv * (uSeg + 1) + iu, b = a + 1, c = a + (uSeg + 1), d = c + 1;
+      indices.push(a, c, d, a, d, b);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// Stage Floor & Target Wall
+const floor = new THREE.GridHelper(64, 64, 0x3a1816, 0x121722);
+floor.position.y = -2.25;
+scene.add(floor);
+
+const ringInner = new THREE.Mesh(
+  new THREE.RingGeometry(1.72, 1.78, 72),
+  new THREE.MeshBasicMaterial({ color: 0xd91f27, side: THREE.DoubleSide, transparent: true, opacity: 0.48 })
+);
+ringInner.rotation.x = -Math.PI / 2; ringInner.position.y = -2.24; scene.add(ringInner);
+
+const WALL_Z = 11.5;
+const wall = new THREE.Mesh(
+  new THREE.PlaneGeometry(64, 32),
+  new THREE.MeshStandardMaterial({ color: 0x080a0f, roughness: 0.92, side: THREE.DoubleSide })
+);
+wall.position.set(0, 5, WALL_Z);
+scene.add(wall);
+
+// Build Hero Rig
+const exportRoot = new THREE.Group();
+exportRoot.name = 'Predator_Yautja_Head_360';
+scene.add(exportRoot);
+
+const yaw = new THREE.Group();
+yaw.position.y = -0.25;
+exportRoot.add(yaw);
+
+const pitch = new THREE.Group();
+yaw.add(pitch);
+
+// Pedestal + Collar
+const collarGroup = new THREE.Group();
+collarGroup.position.set(0, -1.08, -0.06);
+exportRoot.add(collarGroup);
+
+const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.56, 1.05, 24), skinMat);
+neckMesh.position.set(0, 0.16, -0.18);
+collarGroup.add(neckMesh);
+
+const nettingCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.98, 0.55, 16), meshVentMat);
+nettingCollar.scale.set(1.32, 1.0, 0.82); nettingCollar.position.set(0, -0.28, -0.02);
+collarGroup.add(nettingCollar);
+
+const gorget = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 1.05, 0.42, 8), secondaryMat);
+gorget.scale.set(1.24, 1.0, 0.72); gorget.position.set(0, -0.46, 0.05);
+collarGroup.add(gorget);
+
+[-1, 1].forEach(side => {
+  const pauldron = new THREE.Mesh(new THREE.SphereGeometry(0.56, 20, 14, 0, Math.PI * 1.4, 0, Math.PI * 0.48), primaryMat);
+  pauldron.scale.set(1.16, 0.7, 1.15);
+  pauldron.position.set(side * 1.04, -0.34, -0.04);
+  pauldron.rotation.set(0.1, side * 0.5, side * -0.48);
+  collarGroup.add(pauldron);
+});
+
+const standBase = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.24, 0.24, 32), secondaryMat);
+standBase.position.y = -2.12;
+exportRoot.add(standBase);
+
+// Head + Yautja Skull + Mandibles
+const head = new THREE.Group();
+head.position.set(0, 0.35, 0.08);
+pitch.add(head);
+
+const skull = new THREE.Mesh(buildYautjaSkullGeometry(), skinMat);
+skull.name = 'Yautja_Skull';
+head.add(skull);
+
+const throat = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), mawMat);
+throat.scale.set(0.75, 1.1, 0.45); throat.position.set(0, -0.34, 0.36);
+head.add(throat);
+
+[-1, 1].forEach(side => {
+  const eyeSocket = new THREE.Group();
+  eyeSocket.position.set(side * 0.22, 0.16, 0.52);
+  eyeSocket.rotation.set(0.06, side * -0.28, side * 0.14);
+  head.add(eyeSocket);
+
+  const bioEye = new THREE.Mesh(new THREE.SphereGeometry(0.056, 14, 12), yautjaEyeMat);
+  bioEye.scale.set(1.1, 0.78, 0.75);
+  eyeSocket.add(bioEye);
+
+  const slit = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.055, 0.02), new THREE.MeshBasicMaterial({ color: 0x050505 }));
+  slit.position.z = 0.04;
+  eyeSocket.add(slit);
+
+  const upperLid = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.08), skinMat);
+  upperLid.position.set(0, 0.042, 0.015); upperLid.rotation.z = side * 0.14;
+  eyeSocket.add(upperLid);
+
+  const lowerLid = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.028, 0.07), skinMat);
+  lowerLid.position.set(0, -0.04, 0.01);
+  eyeSocket.add(lowerLid);
+});
+
+const mandiblesGroup = new THREE.Group();
+head.add(mandiblesGroup);
+const mandibles = [];
+[-1, 1].forEach(side => {
+  [true, false].forEach(isUpper => {
+    const mGroup = new THREE.Group();
+    mGroup.position.set(side * (isUpper ? 0.21 : 0.13), isUpper ? -0.21 : -0.45, isUpper ? 0.38 : 0.36);
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(side * 0.11, isUpper ? -0.04 : 0.03, 0.15),
+      new THREE.Vector3(side * 0.06, isUpper ? -0.14 : 0.08, 0.28)
+    ]);
+    mGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, isUpper ? 0.056 : 0.046, 8, false), skinMat));
+    const gum = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, isUpper ? 0.038 : 0.03, 6, false), mawMat);
+    gum.position.x = -side * 0.02; mGroup.add(gum);
+    const fang = new THREE.Mesh(new THREE.ConeGeometry(isUpper ? 0.028 : 0.022, 0.14, 8), fangMat);
+    fang.position.set(side * 0.02, isUpper ? -0.15 : 0.09, 0.3);
+    fang.rotation.set(isUpper ? 0.95 : -0.95, 0, side * (isUpper ? 0.55 : 0.4));
+    mGroup.add(fang);
+    mandiblesGroup.add(mGroup);
+    mandibles.push({ group: mGroup, side, isUpper });
+  });
+});
+mandiblesGroup.visible = false;
+
+// Sculpted Bio-Mask
+const bioMask = new THREE.Group();
+bioMask.name = 'Yautja_BioMask';
+head.add(bioMask);
+bioMask.add(new THREE.Mesh(buildBioMaskShellGeometry(), primaryMat));
+
+[-1, 1].forEach(side => {
+  const visorShape = new THREE.Shape();
+  visorShape.moveTo(-0.18, -0.04);
+  visorShape.quadraticCurveTo(0.02, -0.075, 0.2, 0.055);
+  visorShape.quadraticCurveTo(0.11, 0.095, -0.05, 0.04);
+  visorShape.closePath();
+
+  const bezelGeo = new THREE.ExtrudeGeometry(visorShape, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 2 });
+  const bezel = new THREE.Mesh(bezelGeo, secondaryMat);
+  bezel.position.set(side * 0.275, 0.1, 0.8);
+  bezel.rotation.set(0.08, side * -0.4, side * 0.2);
+  if (side < 0) bezel.scale.x = -1;
+  bioMask.add(bezel);
+
+  const lens = new THREE.Mesh(new THREE.ShapeGeometry(visorShape), eyeLensMat);
+  lens.position.set(side * 0.275, 0.1, 0.848);
+  lens.rotation.set(0.08, side * -0.4, side * 0.2);
+  if (side < 0) lens.scale.x = -1;
+  bioMask.add(lens);
+
+  const ribCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(side * 0.18, 0.26, 0.89),
+    new THREE.Vector3(side * 0.42, 0.56, 0.58),
+    new THREE.Vector3(side * 0.48, 0.88, 0.06),
+    new THREE.Vector3(side * 0.36, 0.96, -0.46)
+  ]);
+  bioMask.add(new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 22, 0.026, 8, false), secondaryMat));
+
+  for (let g = 0; g < 3; g++) {
+    const vent = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16 - g * 0.03, 0.04), meshVentMat);
+    vent.position.set(side * (0.12 + g * 0.032), -0.4 - g * 0.04, 0.82 - g * 0.03);
+    vent.rotation.set(0.14, side * 0.24, side * -0.14);
+    bioMask.add(vent);
+  }
+
+  const port = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.088, 0.055, 14), secondaryMat);
+  port.position.set(side * 0.56, -0.34, 0.48);
+  port.rotation.set(0.12, side * 0.98, 0);
+  bioMask.add(port);
+
+  [0, 1].forEach(hIdx => {
+    const hoseCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(side * 0.54, -0.34 - hIdx * 0.065, 0.48),
+      new THREE.Vector3(side * 0.42, -0.52 - hIdx * 0.06, 0.72),
+      new THREE.Vector3(side * 0.16, -0.66 - hIdx * 0.055, 0.82)
+    ]);
+    bioMask.add(new THREE.Mesh(new THREE.TubeGeometry(hoseCurve, 18, 0.026, 8, false), hoseMat));
+  });
+});
+
+const keelCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0, 0.08, 0.96),
+  new THREE.Vector3(0, -0.22, 0.96),
+  new THREE.Vector3(0, -0.56, 0.89),
+  new THREE.Vector3(0, -0.78, 0.78)
+]);
+bioMask.add(new THREE.Mesh(new THREE.TubeGeometry(keelCurve, 18, 0.032, 8, false), secondaryMat));
+const keelAccent = new THREE.Mesh(new THREE.TubeGeometry(keelCurve, 16, 0.015, 6, false), highlightMat);
+keelAccent.position.z = 0.02;
+bioMask.add(keelAccent);
+
+// Flush Right-Temple Tri-Laser Pod (-X side, clear above right eye)
+const triLaserPod = new THREE.Group();
+triLaserPod.position.set(-0.46, 0.34, 0.72);
+triLaserPod.rotation.set(-0.08, 0.22, 0);
+bioMask.add(triLaserPod);
+
+const podShroud = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.105, 0.2, 16), secondaryMat);
+podShroud.rotation.x = Math.PI / 2;
+triLaserPod.add(podShroud);
+
+const podRing = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.014, 8, 18), highlightMat);
+podRing.position.z = 0.098;
+triLaserPod.add(podRing);
+
+const podRecess = new THREE.Mesh(new THREE.CircleGeometry(0.076, 16), new THREE.MeshBasicMaterial({ color: 0x1e0303 }));
+podRecess.position.z = 0.096;
+triLaserPod.add(podRecess);
+
+const triVerts = [{ x: 0, y: 0.038 }, { x: -0.034, y: -0.025 }, { x: 0.034, y: -0.025 }];
+const triEmitters = [], triBeams = [], triDots = [];
+const triBeamMat = new THREE.MeshBasicMaterial({ color: 0xff1616, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false });
+const diodeMat = new THREE.MeshBasicMaterial({ color: 0xff1c1c });
+
+triVerts.forEach(v => {
+  const diode = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), diodeMat);
+  diode.position.set(v.x, v.y, 0.104);
+  triLaserPod.add(diode);
+  triEmitters.push(diode);
+
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 1, 6), triBeamMat);
+  scene.add(b);
+  triBeams.push(b);
+
+  const d = new THREE.Sprite(new THREE.SpriteMaterial({ map: laserDotTex, color: 0xff1e1e, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+  d.scale.setScalar(0.32);
+  scene.add(d);
+  triDots.push(d);
+});
+
+// 22 Dreadlocks
+const dreads = [];
+const dreadSpecs = [
+  { x: 0.0, y: 0.86, z: -0.58, sx: 0.0, bz: -1.24, len: 2.25 },
+  { x: -0.22, y: 0.82, z: -0.56, sx: -0.44, bz: -1.18, len: 2.2 },
+  { x: 0.22, y: 0.82, z: -0.56, sx: 0.44, bz: -1.18, len: 2.2 },
+  { x: -0.42, y: 0.72, z: -0.44, sx: -0.78, bz: -1.0, len: 2.12 },
+  { x: 0.42, y: 0.72, z: -0.44, sx: 0.78, bz: -1.0, len: 2.12 },
+  { x: -0.62, y: 0.56, z: -0.24, sx: -0.98, bz: -0.68, len: 2.02 },
+  { x: 0.62, y: 0.56, z: -0.24, sx: 0.98, bz: -0.68, len: 2.02 },
+  { x: -0.68, y: 0.36, z: -0.1, sx: -1.06, bz: -0.42, len: 1.9 },
+  { x: 0.68, y: 0.36, z: -0.1, sx: 1.06, bz: -0.42, len: 1.9 },
+  { x: -0.7, y: 0.16, z: -0.02, sx: -1.04, bz: -0.18, len: 1.76 },
+  { x: 0.7, y: 0.16, z: -0.02, sx: 1.04, bz: -0.18, len: 1.76 },
+  { x: -0.16, y: 0.54, z: -0.9, sx: -0.3, bz: -1.36, len: 2.1 },
+  { x: 0.16, y: 0.54, z: -0.9, sx: 0.3, bz: -1.36, len: 2.1 },
+  { x: -0.42, y: 0.44, z: -0.8, sx: -0.74, bz: -1.22, len: 2.0 },
+  { x: 0.42, y: 0.44, z: -0.8, sx: 0.74, bz: -1.22, len: 2.0 },
+  { x: -0.62, y: 0.3, z: -0.58, sx: -0.98, bz: -0.94, len: 1.92 },
+  { x: 0.62, y: 0.3, z: -0.58, sx: 0.98, bz: -0.94, len: 1.92 },
+  { x: 0.0, y: 0.24, z: -1.0, sx: 0.0, bz: -1.42, len: 1.95 },
+  { x: -0.28, y: 0.18, z: -0.94, sx: -0.48, bz: -1.3, len: 1.88 },
+  { x: 0.28, y: 0.18, z: -0.94, sx: 0.48, bz: -1.3, len: 1.88 },
+  { x: -0.54, y: 0.14, z: -0.74, sx: -0.9, bz: -1.06, len: 1.8 },
+  { x: 0.54, y: 0.14, z: -0.74, sx: 0.9, bz: -1.06, len: 1.8 }
+];
+
+const upVec = new THREE.Vector3(0, 1, 0), downVec = new THREE.Vector3(0, -1, 0);
+dreadSpecs.forEach((d, idx) => {
+  const g = new THREE.Group(); g.position.set(d.x, d.y, d.z); head.add(g);
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3((d.sx - d.x) * 0.55, -d.len * 0.22, (d.bz - d.z) * 0.64),
+    new THREE.Vector3((d.sx - d.x) * 0.94, -d.len * 0.58, (d.bz - d.z) * 0.94),
+    new THREE.Vector3((d.sx - d.x) * 1.06, -d.len * 0.96, (d.bz - d.z) * 0.86)
+  ]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.048, 8, false), dreadMat));
+  const tipPos = curve.getPoint(1), tipTan = curve.getTangent(1);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.046, 0.15, 8), dreadMat);
+  tip.position.copy(tipPos); tip.quaternion.setFromUnitVectors(downVec, tipTan); g.add(tip);
+
+  [0.28, 0.56, 0.8].forEach((u, rIdx) => {
+    if ((idx + rIdx) % 2 === 0) {
+      const pt = curve.getPoint(u), tan = curve.getTangent(u);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.068, 10), (idx + rIdx) % 4 === 0 ? dreadBronzeMat : dreadRingMat);
+      ring.position.copy(pt); ring.quaternion.setFromUnitVectors(upVec, tan); g.add(ring);
+    }
+  });
+  dreads.push({ group: g, phase: idx * 0.45 });
+});
+
+// Left-Shoulder Articulated Plasma Caster (+X side, canon)
+const cannon = new THREE.Group();
+cannon.name = 'Shoulder_Plasma_Caster';
+cannon.position.set(1.12, 0.36, -0.02);
+pitch.add(cannon);
+
+const servoArm = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.13, 0.34), secondaryMat);
+servoArm.position.set(-0.2, -0.18, -0.06); servoArm.rotation.z = 0.44; cannon.add(servoArm);
+
+const pivotHub = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.24, 14), highlightMat);
+pivotHub.position.set(-0.04, -0.04, 0.04); pivotHub.rotation.z = Math.PI / 2; cannon.add(pivotHub);
+
+const breech = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.6), secondaryMat);
+breech.position.z = 0.04; cannon.add(breech);
+
+const topRail = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.072, 0.72, 12), primaryMat);
+topRail.rotation.x = Math.PI / 2; topRail.position.set(0, 0.12, 0.1); cannon.add(topRail);
+
+const barrel = new THREE.Group(); cannon.add(barrel);
+const barrelTube = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.04, 14), primaryMat);
+barrelTube.rotation.x = Math.PI / 2; barrel.add(barrelTube);
+
+const plasmaRingMat = new THREE.MeshBasicMaterial({ color: 0xff5424 });
+[0.14, 0.3, 0.46].forEach((zOff, i) => {
+  const fin = new THREE.Mesh(new THREE.TorusGeometry(0.095 - i * 0.008, 0.015, 6, 14), i === 2 ? plasmaRingMat : secondaryMat);
+  fin.position.z = zOff; barrel.add(fin);
+});
+
+const muzzle = new THREE.Object3D(); muzzle.position.z = 0.56; barrel.add(muzzle);
+const muzzleOrb = new THREE.Sprite(new THREE.SpriteMaterial({ map: crimsonGlowTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }));
+muzzle.add(muzzleOrb);
+const restQ = cannon.quaternion.clone();
+
+// Plasma Beam, Reticle, Scorch Marks, Sparks
+const beam = new THREE.Group(); beam.visible = false; scene.add(beam);
+const beamCore = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 1, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+const beamHalo = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1, 14), new THREE.MeshBasicMaterial({ color: 0xff2216, transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false }));
+beam.add(beamCore, beamHalo);
+
+const reticle = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.34, 32), new THREE.MeshBasicMaterial({ color: 0xff2e22, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+scene.add(reticle);
+
+const impactFlash = new THREE.Sprite(new THREE.SpriteMaterial({ map: crimsonGlowTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }));
+scene.add(impactFlash);
+
+const SPARK_COUNT = 200;
+const pPos = new Float32Array(SPARK_COUNT * 3).fill(-999);
+const pVel = new Float32Array(SPARK_COUNT * 3);
+const pLife = new Float32Array(SPARK_COUNT);
+const sparkGeo = new THREE.BufferGeometry();
+sparkGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+scene.add(new THREE.Points(sparkGeo, new THREE.PointsMaterial({ size: 0.22, map: crimsonGlowTex, color: 0xff8040, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false })));
+
+let sparkIdx = 0;
+function emitSparks(pos, count) {
+  for (let k = 0; k < count; k++) {
+    const i = sparkIdx++ % SPARK_COUNT;
+    pPos.set([pos.x, pos.y, pos.z - 0.06], i * 3);
+    pVel.set([(Math.random() - 0.5) * 7, Math.random() * 4.5, -Math.random() * 6], i * 3);
+    pLife[i] = 0.45 + Math.random() * 0.65;
+  }
+}
+
+const scorches = [];
+function addScorch(pos) {
+  const d = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.65), new THREE.MeshBasicMaterial({ map: scorchTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  const h = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.2), new THREE.MeshBasicMaterial({ map: crimsonGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  d.position.set(pos.x, pos.y, WALL_Z - 0.05); h.position.set(pos.x, pos.y, WALL_Z - 0.06);
+  scene.add(d, h); scorches.push({ d, h, age: 0 });
+  if (scorches.length > 26) { const old = scorches.shift(); scene.remove(old.d, old.h); }
+}
+
+const tgt = new THREE.Vector3(0, 1.1, WALL_Z), ptr = new THREE.Vector2(0.18, 0.06), ray = new THREE.Raycaster();
+let masked = true, autoOrbit = false, targetLockOn = true, autoHunt = false;
+let state = 'idle', stateTimer = 0, shake = 0, deploy = 0, charge = 0, lastAuto = 0;
+let isDragging = false, dragMoved = false, downX = 0, downY = 0, lastX = 0, lastY = 0;
+
+function updateAim(cx, cy) { ptr.set((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1); }
+cv.addEventListener('pointerdown', e => { isDragging = true; dragMoved = false; downX = lastX = e.clientX; downY = lastY = e.clientY; updateAim(e.clientX, e.clientY); });
+window.addEventListener('pointermove', e => {
+  updateAim(e.clientX, e.clientY);
+  if (!isDragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) dragMoved = true;
+  lastX = e.clientX; lastY = e.clientY;
+  orbit.targetTheta -= dx * 0.0075;
+  orbit.targetPhi = Math.max(0.35, Math.min(2.35, orbit.targetPhi - dy * 0.0065));
+});
+window.addEventListener('pointerup', e => { if (isDragging) { isDragging = false; if (!dragMoved && e.target === cv) triggerFire(); } });
+cv.addEventListener('wheel', e => { e.preventDefault(); orbit.targetRadius = Math.max(3.0, Math.min(11.5, orbit.targetRadius + e.deltaY * 0.0045)); }, { passive: false });
+cv.addEventListener('dblclick', () => { orbit.targetTheta = DEFAULT_ORBIT.theta; orbit.targetPhi = DEFAULT_ORBIT.phi; orbit.targetRadius = DEFAULT_ORBIT.radius; });
+window.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); triggerFire(); } });
+
+function triggerFire() { if (state === 'idle') { state = 'charge'; stateTimer = 0; } }
+
+const toastEl = document.getElementById('toast');
+let toastTimeout;
+function showToast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toastEl.classList.remove('show'), 2500);
+}
+
+document.getElementById('bFire').addEventListener('click', triggerFire);
+document.getElementById('bMask').addEventListener('click', e => {
+  masked = !masked;
+  bioMask.visible = masked;
+  mandiblesGroup.visible = !masked;
+  e.currentTarget.setAttribute('aria-pressed', String(masked));
+  e.currentTarget.textContent = masked ? 'Mask: Equipped' : 'Mask: Unmasked';
+  showToast(masked ? 'Bio-Mask Equipped' : 'Yautja Face & Mandibles Exposed');
+});
+document.getElementById('bFinish').addEventListener('click', e => {
+  finishIndex = (finishIndex + 1) % ARMOR_FINISHES.length;
+  const f = ARMOR_FINISHES[finishIndex];
+  primaryMat.color.setHex(f.primary); primaryMat.roughness = f.roughness; primaryMat.metalness = f.metalness;
+  secondaryMat.color.setHex(f.secondary); highlightMat.color.setHex(f.highlight); eyeLensMat.emissive.setHex(f.visorGlow);
+  e.currentTarget.textContent = 'Finish: ' + f.name;
+  showToast('Armor Finish: ' + f.name);
+});
+function bindToggle(id, cb) {
+  document.getElementById(id).addEventListener('click', e => {
+    const next = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+    e.currentTarget.setAttribute('aria-pressed', String(next));
+    cb(next);
+  });
+}
+bindToggle('bOrbit', v => { autoOrbit = v; });
+bindToggle('bLock', v => { targetLockOn = v; });
+bindToggle('bAuto', v => { autoHunt = v; });
+
+const presetBtns = Array.from(document.querySelectorAll('.preset-btn'));
+presetBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const deg = Number(btn.getAttribute('data-deg')) || 0;
+    const targetRad = (deg * Math.PI) / 180, twoPi = Math.PI * 2;
+    const curMod = ((orbit.targetTheta % twoPi) + twoPi) % twoPi;
+    let diff = targetRad - curMod;
+    if (diff > Math.PI) diff -= twoPi;
+    if (diff < -Math.PI) diff += twoPi;
+    orbit.targetTheta += diff; orbit.targetPhi = 1.42;
+    presetBtns.forEach(b => b.classList.remove('active')); btn.classList.add('active');
+  });
+});
+
+document.getElementById('bExport').addEventListener('click', () => {
+  const exporter = new GLTFExporter();
+  exporter.parse(exportRoot, result => {
+    const blob = new Blob([result], { type: 'model/gltf-binary' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = 'Predator-Yautja-360.glb';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    showToast('Exported Predator-Yautja-360.glb');
+  }, { binary: true });
+});
+
+const angleDisplay = document.getElementById('angleDisplay');
+const viewLabel = document.getElementById('viewLabel');
+const tmpVec = new THREE.Vector3(), muzzlePos = new THREE.Vector3(), yawPos = new THREE.Vector3(), diodeWorld = new THREE.Vector3(), triTargetPt = new THREE.Vector3();
+const clock = new THREE.Clock();
+let elapsed = 0;
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function getTurnaroundLabel(deg) {
+  if (deg < 22 || deg >= 338) return '0° Front View';
+  if (deg < 68) return '45° 3/4 View';
+  if (deg < 112) return '90° Right Profile';
+  if (deg < 158) return '135° Rear 3/4';
+  if (deg < 202) return '180° Rear Dreadlocks';
+  if (deg < 248) return '225° Rear Left';
+  if (deg < 292) return '270° Left Profile';
+  return '315° Front Left';
+}
+
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  elapsed += dt; stateTimer += dt;
+  if (autoOrbit && !isDragging) orbit.targetTheta += dt * 0.55;
+
+  const camSmooth = 1 - Math.exp(-8 * dt);
+  orbit.theta = lerp(orbit.theta, orbit.targetTheta, camSmooth);
+  orbit.phi = lerp(orbit.phi, orbit.targetPhi, camSmooth);
+  orbit.radius = lerp(orbit.radius, orbit.targetRadius, camSmooth);
+
+  const aspectAdjust = cam.aspect < 1 ? 1 + (1 - cam.aspect) * 0.65 : 1;
+  const effR = orbit.radius * aspectAdjust;
+  shake = Math.max(0, shake - dt * 3.2);
+  cam.position.set(
+    orbitTarget.x + effR * Math.sin(orbit.phi) * Math.sin(orbit.theta) + (Math.random() - 0.5) * shake * 0.14,
+    orbitTarget.y + effR * Math.cos(orbit.phi) + (Math.random() - 0.5) * shake * 0.14,
+    orbitTarget.z + effR * Math.sin(orbit.phi) * Math.cos(orbit.theta)
+  );
+  cam.lookAt(orbitTarget);
+
+  const deg = Math.round((((orbit.theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) * (180 / Math.PI)) % 360;
+  angleDisplay.textContent = String(deg).padStart(3, '0') + '°';
+  viewLabel.textContent = getTurnaroundLabel(deg);
+
+  if (autoHunt) {
+    tgt.set(Math.sin(elapsed * 0.72) * 6.5, 1.4 + Math.sin(elapsed * 1.15) * 2.4, WALL_Z);
+    if (elapsed - lastAuto > 2.5) { lastAuto = elapsed; triggerFire(); }
+  } else {
+    ray.setFromCamera(ptr, cam);
+    if (ray.ray.direction.z > 0.02) {
+      const k = (WALL_Z - ray.ray.origin.z) / ray.ray.direction.z;
+      tgt.set(Math.max(-14, Math.min(14, ray.ray.origin.x + ray.ray.direction.x * k)), Math.max(-2.2, Math.min(9.5, ray.ray.origin.y + ray.ray.direction.y * k)), WALL_Z);
+    }
+  }
+
+  let recoil = 0, beamOn = false;
+  if (state === 'charge') {
+    charge = Math.min(1, stateTimer / 0.68);
+    if (stateTimer >= 0.68) { state = 'fire'; stateTimer = 0; shake = 1.0; addScorch(tgt); }
+  } else if (state === 'fire') {
+    charge = 1; beamOn = true; recoil = Math.max(0, 1 - stateTimer / 0.36); emitSparks(tgt, 5);
+    if (stateTimer >= 0.36) { state = 'cool'; stateTimer = 0; }
+  } else if (state === 'cool') {
+    charge = Math.max(0, 1 - stateTimer / 0.55);
+    if (stateTimer >= 0.65) state = 'idle';
+  } else charge = 0;
+
+  const deployTarget = state !== 'idle' ? 1 : 0.2;
+  deploy = lerp(deploy, deployTarget, 1 - Math.exp(-8 * dt));
+
+  yawPos.setFromMatrixPosition(yaw.matrixWorld);
+  tmpVec.copy(tgt).sub(yawPos);
+  const tYaw = Math.max(-0.85, Math.min(0.85, Math.atan2(tmpVec.x, tmpVec.z)));
+  const tPitch = Math.max(-0.42, Math.min(0.45, -Math.atan2(tmpVec.y, Math.hypot(tmpVec.x, tmpVec.z))));
+  const hs = 1 - Math.exp(-7 * dt);
+  yaw.rotation.y = lerp(yaw.rotation.y, tYaw, hs);
+  pitch.rotation.x = lerp(pitch.rotation.x, tPitch, hs) - recoil * 0.035;
+  head.position.y = 0.35 + Math.sin(elapsed * 1.65) * 0.016;
+
+  dreads.forEach(d => {
+    d.group.rotation.x = Math.sin(elapsed * 1.3 + d.phase) * 0.042 - pitch.rotation.x * 0.25;
+    d.group.rotation.z = Math.cos(elapsed * 1.05 + d.phase) * 0.03 - yaw.rotation.y * 0.14;
+  });
+
+  const flare = (masked ? 0.12 : 0.45) + charge * 0.45 + recoil * 0.25;
+  mandibles.forEach(m => {
+    m.group.rotation.y = m.side * flare * 0.5;
+    m.group.rotation.x = (m.isUpper ? -1 : 1) * flare * 0.32;
+  });
+
+  eyeLensMat.emissiveIntensity = 1.15 + Math.sin(elapsed * 3.5) * 0.2 + charge * 1.35;
+
+  const showLaser = masked && (targetLockOn || state !== 'idle');
+  const spread = lerp(0.32, 0.035, charge);
+  head.updateMatrixWorld(true);
+
+  triEmitters.forEach((diode, i) => {
+    const b = triBeams[i], dot = triDots[i];
+    b.visible = showLaser; dot.visible = showLaser;
+    if (!showLaser) return;
+    diode.getWorldPosition(diodeWorld);
+    const v = triVerts[i];
+    triTargetPt.set(tgt.x + v.x * (spread / 0.034), tgt.y + v.y * (spread / 0.034), WALL_Z - 0.04);
+    const dir = tmpVec.copy(triTargetPt).sub(diodeWorld), len = dir.length();
+    b.position.copy(diodeWorld).add(triTargetPt).multiplyScalar(0.5);
+    b.quaternion.setFromUnitVectors(upVec, dir.normalize());
+    const bs = 1 + charge * 0.9; b.scale.set(bs, len, bs);
+    dot.position.copy(triTargetPt); dot.scale.setScalar(0.28 + charge * 0.22);
+  });
+  triBeamMat.opacity = 0.48 + charge * 0.45;
+
+  cannon.updateMatrixWorld(true);
+  cannon.lookAt(tgt);
+  const aimQ = cannon.quaternion.clone();
+  cannon.quaternion.copy(restQ).slerp(aimQ, deploy);
+  barrel.position.z = 0.06 + deploy * 0.4 - recoil * 0.16;
+
+  muzzle.updateWorldMatrix(true, false);
+  muzzlePos.setFromMatrixPosition(muzzle.matrixWorld);
+  muzzleOrb.scale.setScalar(0.06 + charge * 0.78 + (beamOn ? 0.55 : 0));
+  muzzleLight.position.copy(muzzlePos);
+  muzzleLight.intensity = charge * 2.4 + (beamOn ? 11 : 0);
+
+  beam.visible = beamOn;
+  if (beamOn) {
+    const dir = tmpVec.copy(tgt).sub(muzzlePos), len = dir.length();
+    beam.position.copy(muzzlePos).add(tgt).multiplyScalar(0.5);
+    beam.quaternion.setFromUnitVectors(upVec, dir.normalize());
+    const w = 0.85 + Math.random() * 0.55;
+    beamCore.scale.set(w, len, w); beamHalo.scale.set(w * 1.15, len, w * 1.15);
+  }
+
+  reticle.visible = showLaser;
+  reticle.position.set(tgt.x, tgt.y, WALL_Z - 0.07);
+  reticle.scale.setScalar(1.05 - charge * 0.52 + Math.sin(elapsed * 4.5) * 0.03);
+  reticle.rotation.z = elapsed * 0.9;
+
+  impactFlash.position.set(tgt.x, tgt.y, WALL_Z - 0.09);
+  impactFlash.material.opacity = beamOn ? 1 : Math.max(0, impactFlash.material.opacity - dt * 4);
+  impactFlash.scale.setScalar(beamOn ? 1.45 + Math.random() * 0.55 : impactFlash.scale.x);
+
+  for (let i = 0; i < SPARK_COUNT; i++) {
+    if (pLife[i] > 0) {
+      pLife[i] -= dt;
+      pVel[i * 3 + 1] -= 9.5 * dt;
+      pPos[i * 3] += pVel[i * 3] * dt;
+      pPos[i * 3 + 1] += pVel[i * 3 + 1] * dt;
+      pPos[i * 3 + 2] += pVel[i * 3 + 2] * dt;
+      if (pLife[i] <= 0) pPos[i * 3 + 1] = -999;
+    }
+  }
+  sparkGeo.attributes.position.needsUpdate = true;
+
+  scorches.forEach(s => { s.age += dt; s.h.material.opacity = Math.max(0, 1 - s.age / 2.2); });
+
+  R.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+fit();
+frame();
+</script>
+</body>
+</html>

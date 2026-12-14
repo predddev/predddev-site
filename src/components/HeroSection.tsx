@@ -1,5 +1,7 @@
 "use client";
 
+import { asset } from "@/lib/asset";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, CheckCircle, GithubLogo, TerminalWindow } from "@phosphor-icons/react";
@@ -185,7 +187,7 @@ export default function HeroSection() {
             >
               <div className="overflow-hidden rounded-xl border border-[#272727] bg-[#000000]">
                 <Image
-                  src="/PREDDDEV_enhanced.png"
+                  src={asset("/PREDDDEV_enhanced.png")}
                   alt="PREDDDEV developer tools banner"
                   width={3200}
                   height={2400}

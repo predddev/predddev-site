@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
@@ -7,7 +8,7 @@ export default function NotFound() {
     <main className="flex min-h-screen items-center justify-center bg-[#000000] px-4 py-24 text-[#FFFFFF]">
       <div className="flex max-w-[680px] flex-col items-center rounded-3xl border border-[#272727] bg-[#181818] p-8 text-center">
         <Image
-          src="/PREDDDEV_circle.png"
+          src={asset("/PREDDDEV_circle.png")}
           alt="PREDDDEV circular emblem"
           width={64}
           height={64}

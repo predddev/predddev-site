@@ -1,5 +1,7 @@
 "use client";
 
+import { asset } from "@/lib/asset";
+
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -110,7 +112,7 @@ export default function Navbar() {
             className="flex items-center gap-2 rounded-full pr-2 predd-transition-color hover:opacity-90 active:scale-[0.98]"
           >
             <Image
-              src="/PREDDDEV_circle.png"
+              src={asset("/PREDDDEV_circle.png")}
               alt="PREDDDEV circular emblem"
               width={32}
               height={32}
@@ -237,7 +239,7 @@ export default function Navbar() {
 
           <div className="flex items-center gap-3 rounded-2xl border border-[#272727] bg-[#181818] p-4">
             <Image
-              src="/PREDDDEV_circle.png"
+              src={asset("/PREDDDEV_circle.png")}
               alt="PREDDDEV mark"
               width={40}
               height={40}

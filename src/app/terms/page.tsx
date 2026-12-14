@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 
@@ -24,7 +25,7 @@ export default function TermsPage() {
         <article className="mt-8 rounded-3xl border border-[#272727] bg-[#181818] p-6 md:p-8">
           <div className="flex items-center gap-3">
             <Image
-              src="/PREDDDEV_circle.png"
+              src={asset("/PREDDDEV_circle.png")}
               alt="PREDDDEV mark"
               width={40}
               height={40}

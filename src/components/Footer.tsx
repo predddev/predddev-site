@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import Link from "next/link";
 import { ArrowUp, GithubLogo } from "@phosphor-icons/react/dist/ssr";
 import { SITE_LINKS } from "@/data/landing";
@@ -10,7 +11,7 @@ export default function Footer() {
         <div className="flex flex-col gap-8 rounded-3xl border border-[#272727] bg-[#181818] p-6 md:flex-row md:items-center md:justify-between md:p-8">
           <div className="flex items-center gap-3">
             <Image
-              src="/PREDDDEV_circle.png"
+              src={asset("/PREDDDEV_circle.png")}
               alt="PREDDDEV emblem"
               width={40}
               height={40}

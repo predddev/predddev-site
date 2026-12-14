@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { asset } from "@/lib/asset";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -33,9 +34,9 @@ export const metadata: Metadata = {
     follow: true,
   },
   icons: {
-    icon: [{ url: "/PREDDDEV_circle.png", type: "image/png" }],
-    apple: [{ url: "/PREDDDEV_circle.png", type: "image/png" }],
-    shortcut: ["/PREDDDEV_circle.png"],
+    icon: [{ url: asset("/PREDDDEV_circle.png"), type: "image/png" }],
+    apple: [{ url: asset("/PREDDDEV_circle.png"), type: "image/png" }],
+    shortcut: [asset("/PREDDDEV_circle.png")],
   },
   openGraph: {
     title: "PREDDDEV | Open source developer tools built to hunt",
@@ -44,7 +45,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/PREDDDEV_enhanced.png",
+        url: asset("/PREDDDEV_enhanced.png"),
         width: 3200,
         height: 2400,
         alt: "PREDDDEV emblem and developer tools banner",
@@ -56,7 +57,7 @@ export const metadata: Metadata = {
     title: "PREDDDEV | Open source developer tools built to hunt",
     description:
       "Focused Flutter packages, structured web scrapers, and resumable downloaders built for real engineering speed.",
-    images: ["/PREDDDEV_enhanced.png"],
+    images: [asset("/PREDDDEV_enhanced.png")],
   },
 };
 

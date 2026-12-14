@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { asset } from "@/lib/asset";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -77,7 +78,7 @@ export default function Predd3dPage() {
 
           <div className="flex items-center gap-2">
             <Image
-              src="/PREDDDEV_circle.png"
+              src={asset("/PREDDDEV_circle.png")}
               alt="PREDDDEV mark"
               width={32}
               height={32}

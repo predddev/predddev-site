@@ -96,3 +96,57 @@ export async function submitContactLead(
 
   return docRef.id;
 }
+
+async function fetchPublicIp(): Promise<string> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch("https://api.ipify.org?format=json", {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return "unknown";
+    const data = (await res.json()) as { ip?: string };
+    return data.ip || "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+export async function trackPageVisit(path: string): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    const ip = await fetchPublicIp();
+    await addDoc(collection(db, "visits"), {
+      ip,
+      path,
+      referrer: document.referrer || "direct",
+      userAgent: navigator.userAgent,
+      screen: `${window.screen.width}x${window.screen.height}`,
+      source: "predddev-site",
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-blocking telemetry
+  }
+}
+
+export async function trackCardClick(
+  label: string,
+  category: string,
+  href?: string
+): Promise<void> {
+  if (typeof window === "undefined") return;
+  try {
+    await addDoc(collection(db, "clicks"), {
+      label: label.slice(0, 120),
+      category,
+      href: href ?? "",
+      path: window.location.pathname,
+      source: "predddev-site",
+      createdAt: serverTimestamp(),
+    });
+  } catch {
+    // Non-blocking telemetry
+  }
+}

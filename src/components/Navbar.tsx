@@ -5,7 +5,7 @@ import { asset } from "@/lib/asset";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, GithubLogo } from "@phosphor-icons/react";
+import { ArrowUpRight, GithubLogo, Moon, Sun } from "@phosphor-icons/react";
 import { PRIMARY_CTA_LABEL, SITE_LINKS } from "@/data/landing";
 import { ensureGsap, prefersReducedMotion } from "@/lib/gsap";
 
@@ -19,6 +19,30 @@ const NAV_ITEMS = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("predddev_theme");
+      if (saved === "light" || saved === "dark") {
+        setTheme(saved);
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      window.localStorage.setItem("predddev_theme", next);
+    } catch {
+      // Ignore storage errors
+    }
+  };
   const [activeId, setActiveId] = useState<string>("top");
   const drawerRef = useRef<HTMLDivElement>(null);
   const linksRef = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -144,6 +168,25 @@ export default function Navbar() {
             })}
           </div>
 
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              title={
+                theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+              }
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[#272727] bg-[#1F1F1F] text-[#FFFFFF] predd-transition-color hover:bg-[#272727] active:scale-[0.98]"
+            >
+              {theme === "dark" ? (
+                <Sun size={16} weight="bold" aria-hidden="true" />
+              ) : (
+                <Moon size={16} weight="bold" aria-hidden="true" />
+              )}
+            </button>
+
           <a
             href={SITE_LINKS.githubOrg}
             target="_blank"
@@ -153,6 +196,7 @@ export default function Navbar() {
             <GithubLogo size={16} weight="bold" aria-hidden="true" />
             <span>GitHub</span>
           </a>
+          </div>
 
           <button
             type="button"
